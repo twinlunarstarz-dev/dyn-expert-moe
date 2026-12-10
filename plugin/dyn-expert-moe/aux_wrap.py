@@ -10,8 +10,10 @@ attributes. Precedent for plugin-side patching of host objects exists in the
 wild (e.g. hermes-lcm bypass setattr patterns); the wrappers fail open and
 restore exactly on unload.
 
-Resolution semantics (operator clarification 2026-12-09, authoritative):
-* ``aux_models.<model-name>`` exact match is ABSOLUTE for that model: applies
+Resolution semantics (operator clarification 2026-12-09; task-name keys
+added by operator directive 2026-12-10, authoritative):
+* Task-name keys (``aux_models.vision`` etc.) are the primary pins: keyed by aux funnel/task identity.
+* ``aux_models.<model-name>`` exact match remains supported (fallback when no name key hits) and is ABSOLUTE for that model: applies
   from ANY profile/session/delegate; nothing may shadow it.
 * Unmatched aux model -> the CALLING PROFILE's default (its section default if
   present, else an explicitly written top-level ``moe_budget.default``); with
@@ -61,7 +63,9 @@ def default_aux_model_resolver(task: Any) -> Optional[str]:
         return None
 
 
-def inject_aux_kwargs(kwargs: Dict[str, Any], bundle: Any, model_resolver: Callable[[Any], Optional[str]]) -> Optional[Dict[str, int]]:
+def inject_aux_kwargs(kwargs: Dict[str, Any], bundle: Any,
+                      model_resolver: Callable[[Any], Optional[str]],
+                      task: Optional[str] = None) -> Optional[Dict[str, int]]:
     """Pure-ish injection step shared by sync/async wrappers. Returns resolution info or None.
 
     Mutates nothing owned by the caller: builds a NEW extra_body dict and stores
@@ -74,10 +78,13 @@ def inject_aux_kwargs(kwargs: Dict[str, Any], bundle: Any, model_resolver: Calla
     gated, entry_key = bundle.gate_check(provider, base_url, config)
     if not gated:
         return None
+    task_name = task if isinstance(task, str) else kwargs.get("task")
+    if isinstance(task_name, str):
+        task_name = task_name.strip() or None
     model = kwargs.get("model")
     if not (isinstance(model, str) and model.strip()):
-        model = model_resolver(kwargs.get("task"))
-    resolution = bundle.resolve_aux(model=model, config=config)
+        model = model_resolver(task_name)
+    resolution = bundle.resolve_aux(model=model, aux_name=task_name, config=config)
     if resolution is None:
         return None
     extra_body = dict(kwargs.get("extra_body") or {})
@@ -94,13 +101,20 @@ def inject_aux_kwargs(kwargs: Dict[str, Any], bundle: Any, model_resolver: Calla
     return {"k": resolution["k"], "source": resolution["source"], "entry": entry_key}
 
 
+def _positional_task(args: Tuple[Any, ...]) -> Optional[str]:
+    """Host funnels may pass ``task`` positionally; recover it read-only."""
+    if args and isinstance(args[0], str) and args[0].strip():
+        return args[0]
+    return None
+
+
 def _make_wrapper(name: str, original: Callable[..., Any], bundle: Any,
                   model_resolver: Callable[[Any], Optional[str]]) -> Callable[..., Any]:
     if inspect.iscoroutinefunction(original):
 
         async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
             try:
-                inject_aux_kwargs(kwargs, bundle, model_resolver)
+                inject_aux_kwargs(kwargs, bundle, model_resolver, task=_positional_task(args))
             except Exception:
                 logger.warning("dyn-expert-moe aux wrapper (%s) failed open", name, exc_info=True)
             return await original(*args, **kwargs)
@@ -112,7 +126,7 @@ def _make_wrapper(name: str, original: Callable[..., Any], bundle: Any,
 
     def sync_wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
-            inject_aux_kwargs(kwargs, bundle, model_resolver)
+            inject_aux_kwargs(kwargs, bundle, model_resolver, task=_positional_task(args))
         except Exception:
             logger.warning("dyn-expert-moe aux wrapper (%s) failed open", name, exc_info=True)
         return original(*args, **kwargs)

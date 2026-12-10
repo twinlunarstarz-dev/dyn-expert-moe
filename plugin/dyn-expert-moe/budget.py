@@ -378,27 +378,36 @@ def merge_moe_budget(
 
 
 def resolve_aux_pin(
-    model: Optional[str], aux_models: Mapping[str, Any]
+    model: Optional[str], aux_models: Mapping[str, Any],
+    name: Optional[str] = None,
 ) -> Optional[int]:
-    """ABSOLUTE aux pin lookup (operator clarification 2026-12-09).
+    """ABSOLUTE aux pin lookup (operator clarification 2026-12-09; task-name
+    keys added by operator directive 2026-12-10).
 
-    Exact model-name match first (aux model names are case-sensitive identities),
-    then a case-insensitive exact match. Prefix/substring matching is deliberately
-    NOT used here: an aux pin is keyed by the model's ACTUAL full name, and a loose
-    match could hijack an unrelated model. Returns the configured k unclamped
-    (caller clamps), or None when the model has no pin.
+    Lookup order: exact TASK-NAME key first (``aux_models.vision`` style --
+    the funnel/task identity), then exact model-name match, then a
+    case-insensitive exact match of either. Prefix/substring matching is
+    deliberately NOT used here: a loose match could hijack an unrelated task
+    or model. Returns the configured k unclamped (caller clamps), or None.
     """
-    if not model or not isinstance(model, str):
-        return None
     pins = _positive_int_map(aux_models)
-    direct = pins.get(model)
-    if direct is not None:
-        return direct
-    lowered = model.lower()
-    for key, value in pins.items():
-        if key.lower() == lowered:
-            return value
-    return None
+
+    def _lookup(candidate):
+        if not candidate or not isinstance(candidate, str):
+            return None
+        hit = pins.get(candidate)
+        if hit is not None:
+            return hit
+        lowered = candidate.lower()
+        for key, value in pins.items():
+            if key.lower() == lowered:
+                return value
+        return None
+
+    hit = _lookup(name)
+    if hit is not None:
+        return hit
+    return _lookup(model)
 
 
 def resolve_k(
@@ -409,6 +418,7 @@ def resolve_k(
     delegate_names: Sequence[str] = (),
     delegates: Mapping[str, Any] | None = None,
     aux_models: Mapping[str, Any] | None = None,
+    aux_name: Optional[str] = None,
     profile_default: Any = None,
     profile_section_default: Any = None,
     global_default: Any = None,
@@ -457,7 +467,7 @@ def resolve_k(
     global_k = coerce_positive_int(global_default)
 
     if kind == REQUEST_KIND_AUX:
-        pin = resolve_aux_pin(model, _coerce_map(aux_models))
+        pin = resolve_aux_pin(model, _coerce_map(aux_models), name=aux_name)
         if pin is not None:
             return Resolution(
                 k=_clamp(pin), requested=pin, clamped=_clamp(pin) != pin,

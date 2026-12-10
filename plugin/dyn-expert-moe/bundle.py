@@ -119,15 +119,17 @@ class Bundle:
             global_default=merged.get("default"),
             profile_max=section_max if section_max is not None else merged.get("max"),
             model_caps=merged.get("model_caps") or {},
+            model_floors=merged.get("model_floors") or {},
         )
 
-    def resolve_aux(self, *, model: Any, config: Mapping[str, Any]) -> Optional[budget.Resolution]:
+    def resolve_aux(self, *, model: Any, config: Mapping[str, Any], aux_name: Any = None) -> Optional[budget.Resolution]:
         merged = self.policy.merged
         overrides = self._profile_overrides(merged)
         section_max = overrides["max"]
         return budget.resolve_k(
             kind=budget.REQUEST_KIND_AUX,
             model=model,
+            aux_name=aux_name if isinstance(aux_name, str) else None,
             session_override=None,
             aux_models=merged.get("aux_models") or {},
             profile_default=merged.get("default"),
@@ -135,4 +137,5 @@ class Bundle:
             global_default=merged.get("default"),
             profile_max=section_max if section_max is not None else merged.get("max"),
             model_caps=merged.get("model_caps") or {},
+            model_floors=merged.get("model_floors") or {},
         )

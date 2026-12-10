@@ -33,13 +33,17 @@ moe_budget:
   delegates:                   # keyed by worker/delegate identity (see ACTIVATION.md)
     code-worker: 18
     research-worker: 4
-  aux_models:                  # GLOBAL-ONLY, task-scoped ABSOLUTE pins, keyed by
-    Qwen3-VL-8B-Q4_K_M: 4      # the aux model's ACTUAL model name. Profiles cannot
-                               # redefine or shadow these entries (operator rule
-                               # 2026-12-09); unmatched aux models fall through to
-                               # the calling profile's default (section if present,
-                               # else an explicitly written top-level default;
-                               # omitted when nothing is configured — P2c).
+  aux_models:                  # GLOBAL-ONLY, task-scoped ABSOLUTE pins. Primary
+    vision: 4                  # keys are AUX TASK/FUNNEL names (vision, compression,
+    compression: 2             # skills_hub, approval, mcp, title_generation, ...);
+    skills_hub: 2              # exact model-name keys remain supported as a fallback
+    approval: 8                # when no task-name key hits. Unlisted tasks fall
+    mcp: 2                     # through to the calling profile's default; with
+    title_generation: 2        # nothing configured anywhere the field is OMITTED and
+    tts_audio_tags: 2          # the server preset decides (P2c). Profiles cannot
+                               # redefine/shadow these entries. Injection happens ONLY
+                               # for providers marked optium_fork: true — every other
+                               # provider's traffic stays byte-identical.
 
   # 3) PER-PROFILE BUDGETS — orchestrator decide A (card t_8fa194bb, 2026-12-09):
   #    plugin-owned sections INSIDE this shared document, keyed by HERMES_PROFILE.

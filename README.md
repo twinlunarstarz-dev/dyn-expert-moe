@@ -8,7 +8,7 @@ Hermes plugin for **per-task MoE expert-count (`expert_used_count`, "k") control
 - Resolution order per request: session override (`set_moe_budget` tool) → delegate pin → aux-model pin → provider static `extra_body` → profile default → global default. Nothing set anywhere ⇒ nothing sent.
 - `set_moe_budget(k | preset | clear)` native tool: session-scoped self-adjustment with bounds validation and clamping.
 - Clamping: `clamp(k, floor(model), min(cap(model), profile.max))`; out-of-range values clamp with a warning, never silently rejected.
-- Aux models are task-scoped and absolute: an `aux_models.<model>` entry wins for that model regardless of caller; unmatched aux models inherit the calling profile's default.
+- Aux budgets are keyed by **aux task/funnel name** (`aux_models.vision: 4`, `aux_models.compression: 2`, ...): task-scoped and absolute — a pin applies from any profile/session/caller. Exact model-name keys remain supported as a fallback. Unlisted tasks fall through to the calling profile's default (omitted when nothing is configured). All injection is gated on providers marked `optium_fork: true`; other providers' traffic is byte-identical.
 
 ## Install
 
