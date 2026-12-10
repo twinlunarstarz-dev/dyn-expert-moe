@@ -27,7 +27,7 @@ moe_budget:
     standard: 8
     coding: 16
     deep: 24
-    modeling: 24            # 3D design/modeling work (blender-3d profile)
+    gamedesign: 24          # 3D/game design & modeling work (agent-selectable preset)
   model_caps:                  # per-model clamps; substring match on model name,
     qwen4: 256                 # longest key wins; 'default' guards unknown models
     default: 64                # conservative floor (mailbox MAX_K from Phase 1)
@@ -63,6 +63,11 @@ moe_budget:
     code:
       default: 16              # this profile's own starting budget
       max: 32                  # optional ceiling: min(32, model cap) at clamp time
+    blender-3d:
+      default: 24              # design profiles start at the gamedesign tier;
+    game-developer:
+      default: 24              # the 'gamedesign' preset stays available for
+                               # agents to select explicitly per task
     research:
       default: 4
       presets:
