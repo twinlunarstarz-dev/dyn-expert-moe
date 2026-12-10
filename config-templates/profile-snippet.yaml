@@ -1,0 +1,17 @@
+# dyn-expert-moe — LEGACY per-profile config.yaml snippet (two-doc path)
+# STATUS (P2b, card t_8fa194bb): SUPERSEDED for this deployment by the
+# ``moe_budget.profiles.<name>`` sections inside the SHARED config.yaml
+# (orchestrator decide A, 2026-12-09) — see global-snippet.yaml section 3.
+# The symlink topology stays untouched; do NOT break profiles/<name>/config.yaml
+# symlinks to create per-profile files.
+#
+# This document shape remains SUPPORTED for non-symlink deployments only:
+# scalars (enabled/default/max) override the global doc 1:1, maps merge per key
+# with profile priority. NEVER put aux_models here — it is global-only and a
+# profile-level block is discarded with a warning by design.
+moe_budget:
+  default: 8        # OPTIONAL explicit k for this profile (overrides global 1:1);
+                    # remove the key to let higher-priority tiers or the server's
+                    # preset override-kv decide (P2c, card t_292c84bd)
+  max: 32           # optional tighter ceiling; intersected with model_caps at clamp time
+  # presets may also be repeated here; they merge PER KEY with profile priority.

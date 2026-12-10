@@ -1,0 +1,12 @@
+name: dyn-expert-moe
+version: 0.3.0
+description: Gated per-request MoE expert-budget control (kv_overrides.expert_used_count) for
+  optium-fork llama-server providers — resolver/clamp pipeline, per-profile budget sections
+  (moe_budget.profiles.<name> in the shared config), global-only
+  absolute aux-model pins, and the session-scoped set_moe_budget tool. Inert unless moe_budget.enabled
+  is set in config; expert_used_count is sent ONLY when explicitly configured somewhere
+  (session override / delegate pin / profile section / profile default / top-level default) —
+  with nothing configured the field is OMITTED and the server's model-preset override-kv
+  hparams apply (preset = fallback, P2c card t_292c84bd).
+provides_tools:
+  - set_moe_budget

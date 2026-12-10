@@ -1,0 +1,5 @@
+moe_budget:
+  default: 16
+  max: 32
+  aux_models:
+    Qwen3-VL-8B-Q4_K_M: 99

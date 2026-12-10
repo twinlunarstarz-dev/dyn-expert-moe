@@ -1,0 +1,15 @@
+# P2c omit-mode fixture (card t_292c84bd, USER DIRECTIVE 2026-12-09):
+# feature enabled + provider gated, but NO moe_budget.default / profiles /
+# delegates / aux_models written anywhere. Gated traffic must then OMIT
+# expert_used_count entirely so the server applies its load-time hparams from
+# the model preset's override-kv (BF16 preset pins int:16) — preset = fallback.
+providers:
+  optium-local:
+    base_url: http://127.0.0.1:8025/v1
+    optium_fork: true
+
+moe_budget:
+  enabled: true
+  model_caps:
+    qwen4: 256
+    default: 64

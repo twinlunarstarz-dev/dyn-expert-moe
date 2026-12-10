@@ -1,0 +1,24 @@
+providers:
+  optium-local:
+    base_url: http://127.0.0.1:8025/v1
+    optium_fork: true
+  openrouter-main:
+    base_url: https://openrouter.ai/api/v1
+
+moe_budget:
+  enabled: true
+  default: 8
+  presets:
+    research: 4
+    quick: 4
+    standard: 8
+    coding: 16
+    deep: 18
+  model_caps:
+    qwen4: 256
+    default: 64
+  delegates:
+    code-worker: 18
+    research-worker: 4
+  aux_models:
+    Qwen3-VL-8B-Q4_K_M: 4

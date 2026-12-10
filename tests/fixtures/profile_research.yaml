@@ -1,0 +1,5 @@
+moe_budget:
+  default: 4
+  max: 16
+  presets:
+    research: 2
