@@ -26,7 +26,8 @@ moe_budget:
     quick: 4
     standard: 8
     coding: 16
-    deep: 18
+    deep: 24
+    modeling: 24            # 3D design/modeling work (blender-3d profile)
   model_caps:                  # per-model clamps; substring match on model name,
     qwen4: 256                 # longest key wins; 'default' guards unknown models
     default: 64                # conservative floor (mailbox MAX_K from Phase 1)
